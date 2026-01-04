@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>License Plate Detection</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at top, #111 0%, #000 100%);
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-gray-200 p-6">
+
+    <!-- Reports Button -->
+    <div class="flex justify-end mb-6">
+        <a href="/reports"
+           class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700
+                  text-white font-semibold shadow-lg hover:shadow-purple-500/30
+                  transition-all">
+            📄 View All Reports
+        </a>
+    </div>
+
+    <div class="max-w-4xl mx-auto space-y-10">
+
+        <!-- Title -->
+        <h1 class="text-4xl font-bold text-center text-blue-400 drop-shadow-lg">
+            🚗 License Plate Detection Dashboard
+        </h1>
+
+        <!-- Upload Section -->
+        <div class="glass rounded-2xl p-8">
+
+            <h2 class="text-2xl font-semibold mb-6">Upload Image or Video</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Left Side: File Input -->
+                <label
+                    class="flex flex-col items-center justify-center border-2 border-dashed border-gray-600
+                           rounded-xl p-10 cursor-pointer hover:border-blue-500 transition h-48">
+                    <span class="text-gray-400 mb-2">Click to select file</span>
+                    <input id="file" type="file" class="hidden" accept="image/*,video/*"/>
+                </label>
+
+                <!-- Right Side: Preview -->
+                <div id="previewContainer" class="hidden">
+                    <p class="text-gray-300 mb-2">Preview:</p>
+
+                    <!-- Image Preview -->
+                    <img id="imagePreview" class="rounded-xl shadow-xl border border-gray-700 hidden"/>
+
+                    <!-- Video Name -->
+                    <p id="videoName" class="text-md text-blue-300 font-semibold hidden"></p>
+                </div>
+
+            </div>
+
+            <!-- Detect Button -->
+            <button id="detectBtn" onclick="detectPlate()"
+                class="mt-6 w-full bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700
+                       transition flex justify-center items-center gap-2">
+                <span id="btnText">Detect Plate</span>
+                <span id="loader" class="hidden animate-spin border-2 border-white border-t-transparent rounded-full w-5 h-5"></span>
+            </button>
+
+            <!-- Output -->
+            <h3 class="text-xl font-semibold mt-8">Detection Output</h3>
+            <pre id="output"
+                class="bg-black/60 border border-gray-700 rounded-xl p-4 mt-3 text-green-400 text-sm h-56 overflow-auto"></pre>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById("file");
+        const previewContainer = document.getElementById("previewContainer");
+        const imagePreview = document.getElementById("imagePreview");
+        const videoName = document.getElementById("videoName");
+
+        const detectBtn = document.getElementById("detectBtn");
+        const btnText = document.getElementById("btnText");
+        const loader = document.getElementById("loader");
+
+        // Preview logic
+        fileInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            previewContainer.classList.remove("hidden");
+            imagePreview.classList.add("hidden");
+            videoName.classList.add("hidden");
+
+            if (file.type.startsWith("image/")) {
+                imagePreview.src = URL.createObjectURL(file);
+                imagePreview.classList.remove("hidden");
+
+            } else if (file.type.startsWith("video/")) {
+                videoName.textContent = "📹 Selected Video: " + file.name;
+                videoName.classList.remove("hidden");
+            }
+        });
+
+        async function detectPlate() {
+            let file = fileInput.files[0];
+            if (!file) {
+                alert("Please select a file!");
+                return;
+            }
+
+            // Show loading
+            btnText.textContent = "Processing...";
+            loader.classList.remove("hidden");
+            detectBtn.disabled = true;
+            detectBtn.classList.add("opacity-70");
+
+            let form = new FormData();
+            form.append("file", file);
+
+            let res = await fetch("/detect/", {
+                method: "POST",
+                body: form
+            });
+
+            let data = await res.json();
+            document.getElementById("output").textContent =
+                JSON.stringify(data, null, 2);
+
+            // Restore button
+            btnText.textContent = "Detect Plate";
+            loader.classList.add("hidden");
+            detectBtn.disabled = false;
+            detectBtn.classList.remove("opacity-70");
+        }
+    </script>
+
+</body>
+</html>
