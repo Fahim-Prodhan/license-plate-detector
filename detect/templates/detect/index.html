@@ -5,80 +5,407 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>License Plate Detection</title>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
     <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
         body {
+            min-height: 100vh;
+            padding: 24px;
+            color: #e5e7eb;
             background: radial-gradient(circle at top, #111 0%, #000 100%);
         }
+
+        .hidden { display: none; }
+        .text-center { text-align: center; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: #fff;
+            padding: 14px;
+            border-radius: 14px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+
+        .reports-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 24px;
+        }
+
+        .reports-btn {
+            background: #7c3aed;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 10px 20px rgba(124,58,237,0.3);
+            transition: 0.3s;
+        }
+
+        .reports-btn:hover {
+            background: #6d28d9;
+            box-shadow: 0 10px 30px rgba(124,58,237,0.5);
+        }
+
+
+        .container {
+            max-width: 896px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        h1 {
+            font-size: 36px;
+            color: #60a5fa;
+            text-shadow: 0 0 20px rgba(96,165,250,0.6);
+        }
+
         .glass {
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(16px);
             border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 32px;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 24px;
+        }
+
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+
+        .file-box {
+            border: 2px dashed #4b5563;
+            border-radius: 16px;
+            padding: 40px;
+            height: 192px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .file-box:hover {
+            border-color: #3b82f6;
+        }
+
+        .file-box span {
+            color: #9ca3af;
+        }
+
+
+        .preview img {
+            max-width: 100%;
+            border-radius: 16px;
+            border: 1px solid #374151;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .video-name {
+            color: #93c5fd;
+            font-weight: 600;
+        }
+
+
+        h3 {
+            font-size: 20px;
+            margin-top: 32px;
+        }
+
+        pre {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #374151;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 12px;
+            height: 224px;
+            overflow: auto;
+            color: #4ade80;
+            font-size: 14px;
+        }
+
+
+        .loader {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #9ca3af;
+            font-weight: 600;
+            font-size: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: #fff;
+            border-color: #3b82f6;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .cam-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cam-select {
+            flex: 1;
+            min-width: 180px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #374151;
+            color: #e5e7eb;
+            font-size: 14px;
+        }
+
+        .btn-live {
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff;
+        }
+
+        .btn-start {
+            background: #16a34a;
+        }
+
+        .btn-start:hover:not(:disabled) {
+            background: #15803d;
+        }
+
+        .btn-stop {
+            background: #dc2626;
+        }
+
+        .btn-stop:hover:not(:disabled) {
+            background: #b91c1c;
+        }
+
+        .btn-live:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            color: #9ca3af;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .live-badge.active {
+            background: rgba(220, 38, 38, 0.2);
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.5);
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #374151;
+            min-height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #liveVideo {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: contain;
+        }
+
+        #overlayCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .cam-placeholder {
+            position: absolute;
+            color: #9ca3af;
+            font-size: 15px;
+            text-align: center;
+            padding: 20px;
+            pointer-events: none;
         }
     </style>
 </head>
 
-<body class="min-h-screen text-gray-200 p-6">
+<body>
 
-    <!-- Reports Button -->
-    <div class="flex justify-end mb-6">
-        <a href="/reports"
-           class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700
-                  text-white font-semibold shadow-lg hover:shadow-purple-500/30
-                  transition-all">
-            📄 View All Reports
-        </a>
+    <div class="reports-wrap">
+        <a href="/reports" class="reports-btn">📄 View All Reports</a>
     </div>
 
-    <div class="max-w-4xl mx-auto space-y-10">
+    <div class="container">
 
-        <!-- Title -->
-        <h1 class="text-4xl font-bold text-center text-blue-400 drop-shadow-lg">
+        <h1 class="text-center font-bold">
             🚗 License Plate Detection Dashboard
         </h1>
 
-        <!-- Upload Section -->
-        <div class="glass rounded-2xl p-8">
+        <div class="glass">
 
-            <h2 class="text-2xl font-semibold mb-6">Upload Image or Video</h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                <!-- Left Side: File Input -->
-                <label
-                    class="flex flex-col items-center justify-center border-2 border-dashed border-gray-600
-                           rounded-xl p-10 cursor-pointer hover:border-blue-500 transition h-48">
-                    <span class="text-gray-400 mb-2">Click to select file</span>
-                    <input id="file" type="file" class="hidden" accept="image/*,video/*"/>
-                </label>
-
-                <!-- Right Side: Preview -->
-                <div id="previewContainer" class="hidden">
-                    <p class="text-gray-300 mb-2">Preview:</p>
-
-                    <!-- Image Preview -->
-                    <img id="imagePreview" class="rounded-xl shadow-xl border border-gray-700 hidden"/>
-
-                    <!-- Video Name -->
-                    <p id="videoName" class="text-md text-blue-300 font-semibold hidden"></p>
-                </div>
-
+            <div class="tabs">
+                <button id="uploadTabBtn" class="btn tab-btn active" onclick="switchMode('upload')">
+                    📁 Upload Image / Video
+                </button>
+                <button id="liveTabBtn" class="btn tab-btn" onclick="switchMode('live')">
+                    📷 Live Camera
+                </button>
             </div>
 
-            <!-- Detect Button -->
-            <button id="detectBtn" onclick="detectPlate()"
-                class="mt-6 w-full bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700
-                       transition flex justify-center items-center gap-2">
-                <span id="btnText">Detect Plate</span>
-                <span id="loader" class="hidden animate-spin border-2 border-white border-t-transparent rounded-full w-5 h-5"></span>
-            </button>
+            <div id="uploadSection">
+                <h2 class="font-semibold">Upload Image or Video</h2>
 
-            <!-- Output -->
-            <h3 class="text-xl font-semibold mt-8">Detection Output</h3>
-            <pre id="output"
-                class="bg-black/60 border border-gray-700 rounded-xl p-4 mt-3 text-green-400 text-sm h-56 overflow-auto"></pre>
+                <div class="grid">
+
+                    <label class="file-box">
+                        <span>Click to select file</span>
+                        <input id="file" type="file" hidden accept="image/*,video/*">
+                    </label>
+
+                    <div id="previewContainer" class="preview hidden">
+                        <p style="margin-bottom:8px;">Preview:</p>
+                        <img id="imagePreview" class="hidden">
+                        <p id="videoName" class="video-name hidden"></p>
+                    </div>
+
+                </div>
+
+                <button id="detectBtn" class="btn btn-primary" onclick="detectPlate()">
+                    <div class="btn-content">
+                        <span id="btnText">Detect Plate</span>
+                        <span id="loader" class="loader hidden"></span>
+                    </div>
+                </button>
+            </div>
+
+            <div id="liveSection" class="hidden">
+                <h2 class="font-semibold">Live Camera Detection</h2>
+
+                <div class="cam-controls">
+                    <select id="cameraSelect" class="cam-select">
+                        <option value="">Default Camera</option>
+                    </select>
+                    <button id="startCamBtn" class="btn btn-live btn-start" onclick="startCamera()">
+                        ▶ Start Camera
+                    </button>
+                    <button id="stopCamBtn" class="btn btn-live btn-stop" onclick="stopCamera()" disabled>
+                        ⏹ Stop Camera
+                    </button>
+                    <span id="liveStatus" class="live-badge">● OFFLINE</span>
+                </div>
+
+                <div class="video-wrapper">
+                    <video id="liveVideo" autoplay playsinline muted></video>
+                    <canvas id="overlayCanvas"></canvas>
+                    <div id="camPlaceholder" class="cam-placeholder">
+                        Click "Start Camera" to begin real-time license plate detection
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="font-semibold">Detection Output</h3>
+            <pre id="output"></pre>
+
         </div>
     </div>
 
@@ -91,8 +418,291 @@
         const detectBtn = document.getElementById("detectBtn");
         const btnText = document.getElementById("btnText");
         const loader = document.getElementById("loader");
+        const outputEl = document.getElementById("output");
 
-        // Preview logic
+        const uploadSection = document.getElementById("uploadSection");
+        const liveSection = document.getElementById("liveSection");
+        const uploadTabBtn = document.getElementById("uploadTabBtn");
+        const liveTabBtn = document.getElementById("liveTabBtn");
+
+        const cameraSelect = document.getElementById("cameraSelect");
+        const startCamBtn = document.getElementById("startCamBtn");
+        const stopCamBtn = document.getElementById("stopCamBtn");
+        const liveStatus = document.getElementById("liveStatus");
+        const liveVideo = document.getElementById("liveVideo");
+        const overlayCanvas = document.getElementById("overlayCanvas");
+        const overlayCtx = overlayCanvas.getContext("2d");
+        const camPlaceholder = document.getElementById("camPlaceholder");
+
+        const captureCanvas = document.createElement("canvas");
+        const captureCtx = captureCanvas.getContext("2d");
+
+        let mediaStream = null;
+        let isLiveRunning = false;
+        let abortController = null;
+        let liveLogs = [];
+
+        function switchMode(mode) {
+            if (mode === "upload") {
+                stopCamera();
+                uploadSection.classList.remove("hidden");
+                liveSection.classList.add("hidden");
+                uploadTabBtn.classList.add("active");
+                liveTabBtn.classList.remove("active");
+            } else {
+                uploadSection.classList.add("hidden");
+                liveSection.classList.remove("hidden");
+                uploadTabBtn.classList.remove("active");
+                liveTabBtn.classList.add("active");
+                loadCameras();
+            }
+        }
+
+        async function loadCameras() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                return;
+            }
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter(d => d.kind === "videoinput");
+                const currentVal = cameraSelect.value;
+
+                cameraSelect.innerHTML = "";
+                if (videoInputs.length === 0) {
+                    const opt = document.createElement("option");
+                    opt.value = "";
+                    opt.textContent = "Default Camera";
+                    cameraSelect.appendChild(opt);
+                    return;
+                }
+
+                videoInputs.forEach((device, idx) => {
+                    const opt = document.createElement("option");
+                    opt.value = device.deviceId;
+                    opt.textContent = device.label || `Camera ${idx + 1}`;
+                    cameraSelect.appendChild(opt);
+                });
+
+                if (currentVal && [...cameraSelect.options].some(o => o.value === currentVal)) {
+                    cameraSelect.value = currentVal;
+                }
+            } catch (err) {
+                console.warn("Could not enumerate cameras:", err);
+            }
+        }
+
+        cameraSelect.addEventListener("change", () => {
+            if (isLiveRunning) {
+                stopCamera();
+                startCamera();
+            }
+        });
+
+        async function startCamera() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                outputEl.textContent = "Camera API is not available in this browser or context (requires localhost or HTTPS).";
+                return;
+            }
+
+            try {
+                const selectedId = cameraSelect.value;
+                const videoConstraints = {
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 },
+                    frameRate: { ideal: 30 }
+                };
+                if (selectedId) {
+                    videoConstraints.deviceId = { exact: selectedId };
+                } else {
+                    videoConstraints.facingMode = "environment";
+                }
+                const constraints = {
+                    video: videoConstraints,
+                    audio: false
+                };
+
+                mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+                liveVideo.srcObject = mediaStream;
+                await liveVideo.play();
+
+                camPlaceholder.classList.add("hidden");
+                isLiveRunning = true;
+                startCamBtn.disabled = true;
+                stopCamBtn.disabled = false;
+                liveStatus.textContent = "● LIVE";
+                liveStatus.classList.add("active");
+
+                await loadCameras();
+
+                // Select active track's device in dropdown if available
+                const videoTrack = mediaStream.getVideoTracks()[0];
+                if (videoTrack && videoTrack.getSettings().deviceId) {
+                    const activeId = videoTrack.getSettings().deviceId;
+                    if ([...cameraSelect.options].some(o => o.value === activeId)) {
+                        cameraSelect.value = activeId;
+                    }
+                }
+
+                captureAndDetectLoop();
+            } catch (err) {
+                outputEl.textContent = "Failed to access camera: " + err.message;
+                stopCamera();
+            }
+        }
+
+        function stopCamera() {
+            isLiveRunning = false;
+            if (abortController) {
+                abortController.abort();
+                abortController = null;
+            }
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            liveVideo.srcObject = null;
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+            camPlaceholder.classList.remove("hidden");
+            startCamBtn.disabled = false;
+            stopCamBtn.disabled = true;
+            liveStatus.textContent = "● OFFLINE";
+            liveStatus.classList.remove("active");
+        }
+
+        function drawDetections(detections, frameWidth, frameHeight) {
+            const displayW = liveVideo.clientWidth;
+            const displayH = liveVideo.clientHeight;
+            if (!displayW || !displayH || !frameWidth || !frameHeight) return;
+
+            if (overlayCanvas.width !== displayW || overlayCanvas.height !== displayH) {
+                overlayCanvas.width = displayW;
+                overlayCanvas.height = displayH;
+            }
+
+            overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+            // Compute letterbox/contain offsets so boxes align accurately with object-fit: contain
+            const videoRatio = frameWidth / frameHeight;
+            const displayRatio = displayW / displayH;
+            let renderW, renderH, offsetX, offsetY;
+
+            if (displayRatio > videoRatio) {
+                renderH = displayH;
+                renderW = displayH * videoRatio;
+                offsetX = (displayW - renderW) / 2;
+                offsetY = 0;
+            } else {
+                renderW = displayW;
+                renderH = displayW / videoRatio;
+                offsetX = 0;
+                offsetY = (displayH - renderH) / 2;
+            }
+
+            const scaleX = renderW / frameWidth;
+            const scaleY = renderH / frameHeight;
+
+            detections.forEach(det => {
+                const [x1, y1, x2, y2] = det.bbox;
+                const rx = offsetX + x1 * scaleX;
+                const ry = offsetY + y1 * scaleY;
+                const rw = (x2 - x1) * scaleX;
+                const rh = (y2 - y1) * scaleY;
+
+                const matched = Boolean(det.plate);
+                overlayCtx.strokeStyle = matched ? "#4ade80" : "#facc15";
+                overlayCtx.lineWidth = 3;
+                overlayCtx.strokeRect(rx, ry, rw, rh);
+
+                const pct = Math.round(det.confidence * 100);
+                let label;
+                if (matched) {
+                    label = `${det.plate} (${pct}%)`;
+                } else if (det.raw_text) {
+                    const preview = det.raw_text.length > 28
+                        ? det.raw_text.slice(0, 28) + "…"
+                        : det.raw_text;
+                    label = `Reading: ${preview} (${pct}%)`;
+                } else {
+                    label = `Tracking plate... (${pct}%)`;
+                }
+                overlayCtx.font = "600 14px system-ui, sans-serif";
+                const textWidth = overlayCtx.measureText(label).width;
+                const labelY = ry > 28 ? ry - 26 : ry + 4;
+
+                overlayCtx.fillStyle = matched ? "rgba(22, 163, 74, 0.9)" : "rgba(202, 138, 4, 0.85)";
+                overlayCtx.fillRect(rx, labelY, textWidth + 12, 24);
+
+                overlayCtx.fillStyle = "#ffffff";
+                overlayCtx.fillText(label, rx + 6, labelY + 17);
+            });
+        }
+
+        function captureBlob() {
+            return new Promise(resolve => {
+                captureCanvas.toBlob(blob => resolve(blob), "image/jpeg", 0.8);
+            });
+        }
+
+        async function captureAndDetectLoop() {
+            while (isLiveRunning) {
+                if (liveVideo.readyState >= 2 && liveVideo.videoWidth > 0 && liveVideo.videoHeight > 0) {
+                    const MAX_W = 800;
+                    const scale = Math.min(1, MAX_W / liveVideo.videoWidth);
+                    const frameW = Math.round(liveVideo.videoWidth * scale);
+                    const frameH = Math.round(liveVideo.videoHeight * scale);
+
+                    captureCanvas.width = frameW;
+                    captureCanvas.height = frameH;
+                    captureCtx.drawImage(liveVideo, 0, 0, frameW, frameH);
+
+                    const blob = await captureBlob();
+                    if (!isLiveRunning) break;
+
+                    if (blob) {
+                        const form = new FormData();
+                        form.append("frame", blob, "frame.jpg");
+
+                        abortController = new AbortController();
+                        try {
+                            const res = await fetch("/detect/live/", {
+                                method: "POST",
+                                body: form,
+                                signal: abortController.signal
+                            });
+
+                            if (!isLiveRunning) break;
+
+                            if (res.ok) {
+                                const data = await res.json();
+                                const detections = data.detections || [];
+                                drawDetections(detections, frameW, frameH);
+
+                                const matched = detections.filter(det => det.plate);
+                                if (matched.length > 0) {
+                                    matched.forEach(det => {
+                                        const tag = det.saved ? "SAVED" : "COOLDOWN";
+                                        liveLogs.unshift(
+                                            `[${det.timestamp}] ${det.plate} (conf: ${det.confidence}) [${tag}]`
+                                        );
+                                    });
+                                    liveLogs = liveLogs.slice(0, 30);
+                                    outputEl.textContent = liveLogs.join("\n");
+                                }
+                            }
+                        } catch (err) {
+                            if (err.name !== "AbortError") {
+                                console.error("Live detection error:", err);
+                            }
+                        } finally {
+                            abortController = null;
+                        }
+                    }
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 10));
+            }
+        }
+
         fileInput.addEventListener("change", function () {
             const file = this.files[0];
             if (!file) return;
@@ -104,43 +714,39 @@
             if (file.type.startsWith("image/")) {
                 imagePreview.src = URL.createObjectURL(file);
                 imagePreview.classList.remove("hidden");
-
-            } else if (file.type.startsWith("video/")) {
+            } else {
                 videoName.textContent = "📹 Selected Video: " + file.name;
                 videoName.classList.remove("hidden");
             }
         });
 
         async function detectPlate() {
-            let file = fileInput.files[0];
+            const file = fileInput.files[0];
             if (!file) {
                 alert("Please select a file!");
                 return;
             }
 
-            // Show loading
             btnText.textContent = "Processing...";
             loader.classList.remove("hidden");
             detectBtn.disabled = true;
-            detectBtn.classList.add("opacity-70");
+            detectBtn.classList.add("btn-disabled");
 
-            let form = new FormData();
+            const form = new FormData();
             form.append("file", file);
 
-            let res = await fetch("/detect/", {
+            const res = await fetch("/detect/", {
                 method: "POST",
                 body: form
             });
 
-            let data = await res.json();
-            document.getElementById("output").textContent =
-                JSON.stringify(data, null, 2);
+            const data = await res.json();
+            outputEl.textContent = JSON.stringify(data, null, 2);
 
-            // Restore button
             btnText.textContent = "Detect Plate";
             loader.classList.add("hidden");
             detectBtn.disabled = false;
-            detectBtn.classList.remove("opacity-70");
+            detectBtn.classList.remove("btn-disabled");
         }
     </script>
 
