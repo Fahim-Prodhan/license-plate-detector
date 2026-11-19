@@ -9,4 +9,5 @@ urlpatterns = [
     # Reports
     path("reports/", views.reports_page, name="reports_page"),
     path("reports/data/", views.reports_data, name="reports_data"),
+    path("reports/delete/", views.delete_report, name="delete_report"),
 ]

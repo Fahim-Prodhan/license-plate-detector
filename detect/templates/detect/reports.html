@@ -1,77 +1,341 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>All Reports</title>
-
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ANPR Console | Detection Reports</title>
     <style>
+        :root {
+            --bg-base: #0b0f17;
+            --bg-surface: #111827;
+            --bg-elevated: #0d131f;
+            --bg-hover: #1a2335;
+            --border: rgba(148, 163, 184, 0.15);
+            --border-strong: rgba(148, 163, 184, 0.28);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --font-sans: "Inter", "Segoe UI", "Nirmala UI", system-ui, -apple-system, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
         body {
-            background: #000;
-            color: #e5e7eb;
             min-height: 100vh;
-            padding: 32px;
+            background-color: var(--bg-base);
+            background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.12), transparent);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .home-btn {
-            display: inline-block;
-            margin-bottom: 24px;
-            padding: 10px 20px;
-            border-radius: 12px;
-            border: 1px solid #4ade80;
-            color: #86efac;
+        .hidden { display: none !important; }
+
+        /* Top Navigation */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(11, 15, 23, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .topbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
             text-decoration: none;
-            transition: 0.3s;
+            color: var(--text-primary);
         }
 
-        .home-btn:hover {
-            background: rgba(74, 222, 128, 0.2);
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #60a5fa;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
         }
 
-        h1 {
-            text-align: center;
-            font-size: 32px;
+        .brand-title {
+            font-size: 15px;
             font-weight: 700;
-            color: #4ade80;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            color: var(--text-secondary);
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-link.active {
+            background: rgba(37, 99, 235, 0.16);
+            color: #93c5fd;
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        /* Main Container */
+        .page {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 28px 24px 48px;
+        }
+
+        .header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 16px;
             margin-bottom: 24px;
         }
 
+        .header-row h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .header-row p {
+            margin-top: 4px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: transparent;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        /* Summary Strip */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (min-width: 720px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            margin-top: 6px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stat-sub {
+            margin-top: 4px;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Table Card */
         .card {
-            max-width: 896px;
-            margin: auto;
-            background: #111827;
-            padding: 24px;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(74, 222, 128, 0.2);
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px rgba(0, 0, 0, 0.22);
+            overflow: hidden;
         }
 
+        .toolbar {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
 
-        .search {
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
             width: 100%;
-            padding: 12px;
-            margin-bottom: 16px;
-            background: #1f2933;
-            border: 1px solid rgba(74, 222, 128, 0.4);
-            border-radius: 12px;
-            color: #f3f4f6;
-            font-size: 15px;
-        }
-
-        .search::placeholder {
-            color: #9ca3af;
-        }
-
-        .search:focus {
+            padding: 10px 72px 10px 38px;
+            border-radius: 10px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
             outline: none;
-            box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.6);
+            transition: border-color 0.15s ease;
         }
 
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .clear-search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .clear-search-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .limit-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .limit-select {
+            padding: 9px 12px;
+            border-radius: 9px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
 
         .table-wrap {
             overflow-x: auto;
@@ -82,169 +346,676 @@
             border-collapse: collapse;
         }
 
-        thead tr {
-            background: rgba(74, 222, 128, 0.1);
-            color: #86efac;
-        }
-
-        th, td {
-            padding: 12px;
-            border-bottom: 1px solid #374151;
+        thead th {
+            padding: 12px 20px;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
             text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
         }
 
-        tbody tr {
-            transition: background 0.3s;
+        thead th.col-num {
+            width: 68px;
+        }
+
+        thead th.col-action {
+            width: 180px;
+            text-align: right;
+        }
+
+        tbody td {
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
         }
 
         tbody tr:hover {
-            background: #1f2937;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .row-index {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .plate-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #ecfdf5;
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .time-text {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .action-cell {
+            text-align: right;
+        }
+
+        .action-group {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+        }
+
+        .copy-btn {
+            padding: 5px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .delete-btn {
+            padding: 5px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: #fca5a5;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .delete-btn:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.45);
+            color: #fecaca;
+        }
+
+        .delete-btn.confirming {
+            background: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .delete-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .state-cell {
+            padding: 48px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Table Footer & Pagination */
+        .table-footer {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-elevated);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .range-info {
+            font-size: 13px;
+            color: var(--text-secondary);
         }
 
         .pagination {
             display: flex;
-            justify-content: center;
+            align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 24px;
+            gap: 6px;
         }
 
         .page-btn {
-            padding: 8px 14px;
-            border-radius: 12px;
-            border: 1px solid rgba(74, 222, 128, 0.6);
-            background: transparent;
-            color: #86efac;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
             cursor: pointer;
-            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
 
-        .page-btn:hover {
-            background: rgba(74, 222, 128, 0.2);
+        .page-btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            color: var(--text-primary);
         }
 
         .page-btn.active {
-            background: #4ade80;
-            color: #000;
-            font-weight: 700;
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
         }
 
-        .page-btn.disabled {
-            opacity: 0.3;
-            pointer-events: none;
+        .page-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .page-ellipsis {
+            padding: 0 6px;
+            color: var(--text-muted);
+            font-size: 13px;
         }
     </style>
 </head>
-
 <body>
 
-    <a href="/" class="home-btn">🏠 Home</a>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="6" width="20" height="12" rx="2"/>
+                        <path d="M6 12h4"/>
+                        <path d="M14 12h4"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">ANPR Console</div>
+                    <div class="brand-sub">BD Plate Recognition</div>
+                </div>
+            </a>
 
-    <h1>📘 All License Plate Reports</h1>
+            <nav class="nav-links" aria-label="Primary Navigation">
+                <a href="/" class="nav-link">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                        <circle cx="12" cy="13" r="4"/>
+                    </svg>
+                    Detection
+                </a>
+                <a href="/reports/" class="nav-link active">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                    Reports
+                </a>
+            </nav>
+        </div>
+    </header>
 
-    <div class="card">
-
-        <input
-            id="search"
-            class="search"
-            type="text"
-            placeholder="Search license plate..."
-            onkeyup="filterTable()"
-        >
-
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>License Plate</th>
-                        <th>Detection Time</th>
-                    </tr>
-                </thead>
-                <tbody id="reportBody"></tbody>
-            </table>
+    <main class="page">
+        <div class="header-row">
+            <div>
+                <h1>All License Plate Reports</h1>
+                <p>Verified BRTA vehicle plate logs ordered newest first (LIFO).</p>
+            </div>
+            <div class="header-actions">
+                <button id="refreshBtn" type="button" class="btn" onclick="loadReports()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <polyline points="1 20 1 14 7 14"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Refresh
+                </button>
+                <button id="exportBtn" type="button" class="btn btn-primary" onclick="exportCsv()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Export CSV
+                </button>
+            </div>
         </div>
 
-        <div id="pagination" class="pagination"></div>
-    </div>
+        <section class="stats-grid" aria-label="Report Summary">
+            <div class="stat-card">
+                <div class="stat-label" id="statTotalLabel">Total Detections</div>
+                <div class="stat-value" id="statTotal">--</div>
+                <div class="stat-sub">Persisted in detections.json</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Latest Detection</div>
+                <div class="stat-value" id="statLatestPlate">--</div>
+                <div class="stat-sub" id="statLatestTime">Waiting for data</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Sort Order</div>
+                <div class="stat-value">LIFO</div>
+                <div class="stat-sub">Newest detections first</div>
+            </div>
+        </section>
 
-<script>
-let page = 1;
-const limit = 10;
-let total = 0;
+        <section class="card">
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input
+                        id="search"
+                        class="search-input"
+                        type="text"
+                        placeholder="Search by license plate or timestamp..."
+                        aria-label="Search license plates"
+                    />
+                    <button id="clearSearchBtn" type="button" class="clear-search-btn hidden" onclick="clearSearch()">Clear</button>
+                </div>
 
-async function loadReports() {
-    const res = await fetch(`/reports/data/?page=${page}&limit=${limit}`);
-    const data = await res.json();
+                <div class="limit-wrap">
+                    <label for="limitSelect">Rows</label>
+                    <select id="limitSelect" class="limit-select">
+                        <option value="10" selected>10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+            </div>
 
-    total = data.total;
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="col-num">#</th>
+                            <th>License Plate</th>
+                            <th>Detection Time</th>
+                            <th class="col-action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportBody">
+                        <tr>
+                            <td colspan="4" class="state-cell">Loading detection records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
 
-    const tbody = document.getElementById("reportBody");
-    tbody.innerHTML = "";
+            <div class="table-footer">
+                <div id="rangeInfo" class="range-info">Showing 0 of 0 records</div>
+                <div id="pagination" class="pagination" aria-label="Pagination"></div>
+            </div>
+        </section>
+    </main>
 
-    data.detections.forEach(row => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td>${row.plate}</td>
-            <td>${row.timestamp}</td>
-        `;
-        tbody.appendChild(tr);
-    });
+    <script>
+        let page = 1;
+        let limit = 10;
+        let total = 0;
+        let currentQuery = "";
+        let latestRecord = null;
+        let searchTimer = null;
 
-    renderPagination();
-}
+        const searchInput = document.getElementById("search");
+        const clearSearchBtn = document.getElementById("clearSearchBtn");
+        const limitSelect = document.getElementById("limitSelect");
+        const reportBody = document.getElementById("reportBody");
+        const paginationEl = document.getElementById("pagination");
+        const rangeInfoEl = document.getElementById("rangeInfo");
+        const statTotalEl = document.getElementById("statTotal");
+        const statTotalLabelEl = document.getElementById("statTotalLabel");
+        const statLatestPlateEl = document.getElementById("statLatestPlate");
+        const statLatestTimeEl = document.getElementById("statLatestTime");
 
-function renderPagination() {
-    const pagination = document.getElementById("pagination");
-    pagination.innerHTML = "";
+        async function loadReports() {
+            const params = new URLSearchParams({
+                page: String(page),
+                limit: String(limit)
+            });
+            if (currentQuery) {
+                params.set("q", currentQuery);
+            }
 
-    const totalPages = Math.ceil(total / limit);
+            try {
+                const res = await fetch(`/reports/data/?${params.toString()}`);
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                const data = await res.json();
+                const rows = data.detections || [];
+                total = Number(data.total || 0);
 
-    pagination.innerHTML += `
-        <button class="page-btn ${page === 1 ? 'disabled' : ''}" onclick="prevPage()">⬅</button>
-    `;
+                // Clamp page if filtered total shrank
+                const totalPages = Math.max(1, Math.ceil(total / limit));
+                if (page > totalPages) {
+                    page = totalPages;
+                    return loadReports();
+                }
 
-    for (let i = 1; i <= totalPages; i++) {
-        pagination.innerHTML += `
-            <button
-                class="page-btn ${i === page ? 'active' : ''}"
-                onclick="goToPage(${i})">
-                ${i}
-            </button>
-        `;
-    }
+                statTotalEl.textContent = String(total);
+                statTotalLabelEl.textContent = currentQuery ? "Matching Records" : "Total Detections";
 
-    pagination.innerHTML += `
-        <button class="page-btn ${page === totalPages ? 'disabled' : ''}" onclick="nextPage()">➡</button>
-    `;
-}
+                if (!currentQuery && page === 1) {
+                    if (rows.length > 0) {
+                        latestRecord = rows[0];
+                    } else {
+                        latestRecord = null;
+                    }
+                }
 
-function goToPage(p) {
-    page = p;
-    loadReports();
-}
+                if (latestRecord) {
+                    statLatestPlateEl.textContent = latestRecord.plate;
+                    statLatestTimeEl.textContent = latestRecord.timestamp;
+                } else {
+                    statLatestPlateEl.textContent = "--";
+                    statLatestTimeEl.textContent = "No detections recorded";
+                }
 
-function nextPage() {
-    page++;
-    loadReports();
-}
+                renderRows(rows);
+                renderRangeInfo(rows.length);
+                renderPagination();
+            } catch (err) {
+                reportBody.innerHTML = "";
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 4;
+                td.className = "state-cell";
+                td.textContent = "Unable to load reports: " + err.message;
+                tr.appendChild(td);
+                reportBody.appendChild(tr);
+            }
+        }
 
-function prevPage() {
-    page--;
-    loadReports();
-}
+        function renderRows(rows) {
+            reportBody.innerHTML = "";
 
-function filterTable() {
-    const q = document.getElementById("search").value.toLowerCase();
-    const rows = document.querySelectorAll("#reportBody tr");
+            if (rows.length === 0) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 4;
+                td.className = "state-cell";
+                td.textContent = currentQuery
+                    ? `No records found matching "${currentQuery}".`
+                    : "No license plate detections recorded yet.";
+                tr.appendChild(td);
+                reportBody.appendChild(tr);
+                return;
+            }
 
-    rows.forEach(r => {
-        const plate = r.cells[0].innerText.toLowerCase();
-        r.style.display = plate.includes(q) ? "" : "none";
-    });
-}
+            rows.forEach((row, idx) => {
+                const tr = document.createElement("tr");
 
-loadReports();
-</script>
+                const tdNum = document.createElement("td");
+                tdNum.className = "row-index";
+                tdNum.textContent = String((page - 1) * limit + idx + 1);
 
+                const tdPlate = document.createElement("td");
+                const badge = document.createElement("span");
+                badge.className = "plate-badge";
+                badge.textContent = row.plate;
+                tdPlate.appendChild(badge);
+
+                const tdTime = document.createElement("td");
+                tdTime.className = "time-text";
+                tdTime.textContent = row.timestamp;
+
+                const tdAction = document.createElement("td");
+                tdAction.className = "action-cell";
+
+                const actionGroup = document.createElement("div");
+                actionGroup.className = "action-group";
+
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button";
+                copyBtn.className = "copy-btn";
+                copyBtn.textContent = "Copy";
+                copyBtn.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(row.plate);
+                        copyBtn.textContent = "Copied";
+                        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1200);
+                    } catch (_) {
+                        copyBtn.textContent = "Copy";
+                    }
+                });
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.type = "button";
+                deleteBtn.className = "delete-btn";
+                deleteBtn.textContent = "Delete";
+                let confirmTimer = null;
+
+                deleteBtn.addEventListener("click", async () => {
+                    if (!deleteBtn.classList.contains("confirming")) {
+                        deleteBtn.classList.add("confirming");
+                        deleteBtn.textContent = "Confirm";
+                        confirmTimer = setTimeout(() => {
+                            deleteBtn.classList.remove("confirming");
+                            deleteBtn.textContent = "Delete";
+                        }, 3000);
+                        return;
+                    }
+
+                    clearTimeout(confirmTimer);
+                    deleteBtn.disabled = true;
+                    deleteBtn.textContent = "Deleting...";
+
+                    try {
+                        const res = await fetch("/reports/delete/", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                index: row.index,
+                                plate: row.plate,
+                                timestamp: row.timestamp
+                            })
+                        });
+                        if (!res.ok) {
+                            throw new Error(`HTTP ${res.status}`);
+                        }
+                        const resData = await res.json();
+                        if (
+                            resData.total === 0 ||
+                            (latestRecord && latestRecord.plate === row.plate && latestRecord.timestamp === row.timestamp)
+                        ) {
+                            latestRecord = null;
+                        }
+                        if (latestRecord === null && (currentQuery || page > 1) && resData.total > 0) {
+                            const headRes = await fetch("/reports/data/?page=1&limit=1");
+                            if (headRes.ok) {
+                                const headData = await headRes.json();
+                                latestRecord = (headData.detections || [])[0] || null;
+                            }
+                        }
+                        await loadReports();
+                    } catch (_) {
+                        deleteBtn.disabled = false;
+                        deleteBtn.classList.remove("confirming");
+                        deleteBtn.textContent = "Delete";
+                    }
+                });
+
+                actionGroup.appendChild(copyBtn);
+                actionGroup.appendChild(deleteBtn);
+                tdAction.appendChild(actionGroup);
+
+                tr.appendChild(tdNum);
+                tr.appendChild(tdPlate);
+                tr.appendChild(tdTime);
+                tr.appendChild(tdAction);
+                reportBody.appendChild(tr);
+            });
+        }
+
+        function renderRangeInfo(count) {
+            if (total === 0 || count === 0) {
+                rangeInfoEl.textContent = "Showing 0 of 0 records";
+                return;
+            }
+            const start = (page - 1) * limit + 1;
+            const end = start + count - 1;
+            rangeInfoEl.textContent = `Showing ${start}-${end} of ${total} records`;
+        }
+
+        function createPageButton(label, targetPage, disabled, active) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "page-btn" + (active ? " active" : "");
+            btn.disabled = disabled;
+            if (typeof label === "string") {
+                btn.textContent = label;
+            } else {
+                btn.appendChild(label);
+            }
+            if (!disabled && !active) {
+                btn.addEventListener("click", () => {
+                    page = targetPage;
+                    loadReports();
+                });
+            }
+            return btn;
+        }
+
+        function createArrowSvg(direction) {
+            const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("width", "14");
+            svg.setAttribute("height", "14");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "2");
+            svg.setAttribute("stroke-linecap", "round");
+            svg.setAttribute("stroke-linejoin", "round");
+            const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+            poly.setAttribute("points", direction === "prev" ? "15 18 9 12 15 6" : "9 18 15 12 9 6");
+            svg.appendChild(poly);
+            return svg;
+        }
+
+        function buildPageList(current, totalPages) {
+            if (totalPages <= 7) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            const pages = [1];
+            const start = Math.max(2, current - 1);
+            const end = Math.min(totalPages - 1, current + 1);
+            if (start > 2) pages.push("...");
+            for (let i = start; i <= end; i++) pages.push(i);
+            if (end < totalPages - 1) pages.push("...");
+            pages.push(totalPages);
+            return pages;
+        }
+
+        function renderPagination() {
+            paginationEl.innerHTML = "";
+            const totalPages = Math.ceil(total / limit);
+            if (totalPages <= 0) {
+                return;
+            }
+
+            const prevBtn = createPageButton(createArrowSvg("prev"), page - 1, page <= 1, false);
+            prevBtn.setAttribute("aria-label", "Previous page");
+            paginationEl.appendChild(prevBtn);
+
+            buildPageList(page, totalPages).forEach(item => {
+                if (item === "...") {
+                    const span = document.createElement("span");
+                    span.className = "page-ellipsis";
+                    span.textContent = "...";
+                    paginationEl.appendChild(span);
+                } else {
+                    paginationEl.appendChild(createPageButton(String(item), item, false, item === page));
+                }
+            });
+
+            const nextBtn = createPageButton(createArrowSvg("next"), page + 1, page >= totalPages, false);
+            nextBtn.setAttribute("aria-label", "Next page");
+            paginationEl.appendChild(nextBtn);
+        }
+
+        function clearSearch() {
+            searchInput.value = "";
+            currentQuery = "";
+            clearSearchBtn.classList.add("hidden");
+            page = 1;
+            loadReports();
+        }
+
+        searchInput.addEventListener("input", () => {
+            const val = searchInput.value.trim();
+            clearSearchBtn.classList.toggle("hidden", val.length === 0);
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                currentQuery = val;
+                page = 1;
+                loadReports();
+            }, 220);
+        });
+
+        limitSelect.addEventListener("change", () => {
+            limit = Number(limitSelect.value) || 10;
+            page = 1;
+            loadReports();
+        });
+
+        async function exportCsv() {
+            const params = new URLSearchParams({
+                page: "1",
+                limit: "10000"
+            });
+            if (currentQuery) {
+                params.set("q", currentQuery);
+            }
+
+            const res = await fetch(`/reports/data/?${params.toString()}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const rows = data.detections || [];
+            if (rows.length === 0) return;
+
+            const escapeCsv = val => `"${String(val).replace(/"/g, '""')}"`;
+            const lines = ["License Plate,Detection Time"];
+            rows.forEach(r => {
+                lines.push(`${escapeCsv(r.plate)},${escapeCsv(r.timestamp)}`);
+            });
+
+            const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "license_plate_reports.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        loadReports();
+    </script>
 </body>
 </html>

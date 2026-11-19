@@ -184,20 +184,24 @@ def reports_page(request):
 
 # ------------------ REPORTS API ------------------
 def reports_data(request):
-    """Return paginated detection records."""
+    """Return paginated detection records in LIFO order with optional search."""
 
-    # Load existing data
-    if not os.path.exists(JSON_FILE):
-        return JsonResponse({"detections": [], "hasMore": False})
+    data = load_existing_data()
 
-    with open(JSON_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    detections = list(reversed([
+        {**d, "index": i} for i, d in enumerate(data.get("detections", []))
+    ]))
 
-    detections = list(reversed(data.get("detections", [])))
+    q = request.GET.get("q", "").strip().lower()
+    if q:
+        detections = [
+            d for d in detections
+            if q in d.get("plate", "").lower() or q in d.get("timestamp", "").lower()
+        ]
 
     # ---- PAGINATION ----
-    page = int(request.GET.get("page", 1))
-    limit = int(request.GET.get("limit", 10))
+    page = max(1, int(request.GET.get("page", 1)))
+    limit = max(1, int(request.GET.get("limit", 10)))
 
     start = (page - 1) * limit
     end = start + limit
@@ -212,6 +216,51 @@ def reports_data(request):
         "total": len(detections),
         "hasMore": has_more,
     })
+
+
+@csrf_exempt
+def delete_report(request):
+    """Delete a single detection record from detections.json."""
+    if request.method not in ("POST", "DELETE"):
+        return JsonResponse({"success": False, "error": "POST or DELETE only"}, status=400)
+
+    try:
+        payload = json.loads(request.body.decode("utf-8") or "{}")
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return JsonResponse({"success": False, "error": "Invalid JSON body"}, status=400)
+
+    idx = payload.get("index")
+    plate = payload.get("plate")
+    timestamp = payload.get("timestamp")
+
+    data = load_existing_data()
+    detections = data.get("detections", [])
+
+    removed = False
+    if (
+        isinstance(idx, int)
+        and not isinstance(idx, bool)
+        and 0 <= idx < len(detections)
+        and detections[idx].get("plate") == plate
+        and detections[idx].get("timestamp") == timestamp
+    ):
+        detections.pop(idx)
+        removed = True
+    else:
+        for i in range(len(detections) - 1, -1, -1):
+            if detections[i].get("plate") == plate and detections[i].get("timestamp") == timestamp:
+                detections.pop(i)
+                removed = True
+                break
+
+    if not removed:
+        return JsonResponse({"success": False, "error": "Record not found"}, status=404)
+
+    data["detections"] = detections
+    with open(JSON_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+
+    return JsonResponse({"success": True, "total": len(detections)})
 
 def _iou(a, b):
     ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
